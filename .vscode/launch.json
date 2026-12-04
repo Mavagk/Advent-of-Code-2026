@@ -1,0 +1,12 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "GCC",
+			"type": "lldb",
+			"request": "launch",
+			"program": "C:/Windows/system32/cmd.exe",
+			"args": ["/c", "gcc", "src/main.c"],
+		}
+	]
+}
