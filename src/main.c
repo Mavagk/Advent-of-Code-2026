@@ -108,12 +108,17 @@ void day_1() {
 	printf("Bottom 3 id product: \t%d\n", bottom_ids[3] * bottom_ids[2] * bottom_ids[1]);
 }
 
+uint_fast8_t day_2_distance_between_points(uint_fast8_t a, uint_fast8_t b) {
+	return b > a? b - a: 5 - a + b + 1;
+}
+
 void day_2() {
 	// Open file
 	FILE *file = open_file("day_2_input.txt");
-	//
+	// Read file and get total distance
 	uint_fast8_t current_waypoint_id = 0;
 	unsigned total_distance = 0;
+	unsigned counts[6] = {1, 0, 0, 0, 0, 0};
 	while (true) {
 		char letter;
 		int read_result = fscanf(file, "%c", &letter);
@@ -139,13 +144,22 @@ void day_2() {
 				waypoint_id = 5;
 				break;
 		}
-		uint_fast8_t distance = waypoint_id > current_waypoint_id? waypoint_id - current_waypoint_id: 5 - current_waypoint_id + waypoint_id + 1;
-		if (distance == 0) distance = 6;
-		total_distance += distance;
+		counts[waypoint_id]++;
+		total_distance += day_2_distance_between_points(current_waypoint_id, waypoint_id);
 		current_waypoint_id = waypoint_id;
 	}
 	fclose(file);
-	printf("Distance: %u", total_distance);
+	printf("Distance: %u\n", total_distance);
+	// Get rearranged total distance
+	unsigned rearranged_total_distance = 0;
+	for (uint_fast8_t x = 0; x < 6; x++) rearranged_total_distance += counts[x] != 0? (counts[x] - 1) * 6: 0;
+	uint_fast8_t last_x = 0;
+	for (uint_fast8_t x = 6; x > 0; x--) {
+		if (counts[x] == 0) continue;
+		rearranged_total_distance += day_2_distance_between_points(last_x, x);
+		last_x = x;
+	}
+	printf("Rearranged distance: %u\n", rearranged_total_distance);
 }
 
 int main() {
