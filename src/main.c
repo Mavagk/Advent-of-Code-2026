@@ -1,6 +1,16 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <limits.h>
+#include <stdlib.h>
+#include <stdint.h>
+
+FILE *open_file(const char *filename) {
+	FILE *file = fopen(filename, "r");
+	if (file == NULL) {
+		printf("Error: Cannot open file %s\n", filename);
+		exit(EXIT_FAILURE);
+	}
+}
 
 // Must be a power of two!
 #define DAY_1_BUCKET_COUNT 256
@@ -8,11 +18,7 @@
 
 void day_1() {
 	// Open file
-	FILE* file = fopen("day_1_input.txt", "r");
-	if (file == NULL) {
-		puts("Cannot open file");
-		return;
-	}
+	FILE *file = open_file("day_1_input.txt");
 	// Init buckets
 	int id_buckets[DAY_1_BUCKET_COUNT][DAY_1_MAX_IDS_PER_BUCKET];
 	unsigned count_buckets[DAY_1_BUCKET_COUNT][DAY_1_MAX_IDS_PER_BUCKET];
@@ -32,7 +38,7 @@ void day_1() {
 			// If we find a cell with no uses, put the id here
 			if (count_bucket[cell_index] == 0) {
 				if (cell_index == DAY_1_MAX_IDS_PER_BUCKET - 1) {
-					puts("Too many inputs");
+					puts("Error: Too many inputs");
 					return;
 				}
 				id_bucket[cell_index] = id;
@@ -47,6 +53,7 @@ void day_1() {
 			}
 		}
 	}
+	fclose(file);
 	// Find top 3 ids
 	int top_ids[4];
 	unsigned top_id_counts[4] = {0, 0, 0, 0};
@@ -101,6 +108,46 @@ void day_1() {
 	printf("Bottom 3 id product: \t%d\n", bottom_ids[3] * bottom_ids[2] * bottom_ids[1]);
 }
 
+void day_2() {
+	// Open file
+	FILE *file = open_file("day_2_input.txt");
+	//
+	uint_fast8_t current_waypoint_id = 0;
+	unsigned total_distance = 0;
+	while (true) {
+		char letter;
+		int read_result = fscanf(file, "%c", &letter);
+		if (read_result == EOF) break;
+		uint_fast8_t waypoint_id;
+		switch (letter) {
+			case 'r':
+				waypoint_id = 0;
+				break;
+			case 'o':
+				waypoint_id = 1;
+				break;
+			case 'y':
+				waypoint_id = 2;
+				break;
+			case 'g':
+				waypoint_id = 3;
+				break;
+			case 'b':
+				waypoint_id = 4;
+				break;
+			case 'v':
+				waypoint_id = 5;
+				break;
+		}
+		uint_fast8_t distance = waypoint_id > current_waypoint_id? waypoint_id - current_waypoint_id: 5 - current_waypoint_id + waypoint_id + 1;
+		if (distance == 0) distance = 6;
+		total_distance += distance;
+		current_waypoint_id = waypoint_id;
+	}
+	fclose(file);
+	printf("Distance: %u", total_distance);
+}
+
 int main() {
-	day_1();
+	day_2();
 }
