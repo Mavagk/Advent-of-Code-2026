@@ -3,8 +3,8 @@
 #include <limits.h>
 
 // Must be a power of two!
-#define DAY_1_BUCKET_COUNT 64
-#define MAX_DAY_1_IDS_PER_BUCKET 128
+#define DAY_1_BUCKET_COUNT 256
+#define DAY_1_MAX_IDS_PER_BUCKET 8
 
 void day_1() {
 	// Open file
@@ -14,8 +14,8 @@ void day_1() {
 		return;
 	}
 	// Init buckets
-	int id_buckets[DAY_1_BUCKET_COUNT][MAX_DAY_1_IDS_PER_BUCKET];
-	unsigned count_buckets[DAY_1_BUCKET_COUNT][MAX_DAY_1_IDS_PER_BUCKET];
+	int id_buckets[DAY_1_BUCKET_COUNT][DAY_1_MAX_IDS_PER_BUCKET];
+	unsigned count_buckets[DAY_1_BUCKET_COUNT][DAY_1_MAX_IDS_PER_BUCKET];
 	for (unsigned x = 0; x < DAY_1_BUCKET_COUNT; x++) count_buckets[x][0] = 0;
 	// Read ids into buckets
 	while (true) {
@@ -31,7 +31,7 @@ void day_1() {
 		for (unsigned cell_index = 0;; cell_index++) {
 			// If we find a cell with no uses, put the id here
 			if (count_bucket[cell_index] == 0) {
-				if (cell_index == MAX_DAY_1_IDS_PER_BUCKET - 1) {
+				if (cell_index == DAY_1_MAX_IDS_PER_BUCKET - 1) {
 					puts("Too many inputs");
 					return;
 				}
@@ -50,7 +50,7 @@ void day_1() {
 	// Find top 3 ids
 	int top_ids[4];
 	unsigned top_id_counts[4] = {0, 0, 0, 0};
-	puts("Ids and counts:");
+	puts("Id, \tcount, \tbucket:");
 	for (unsigned bucket = 0; bucket < DAY_1_BUCKET_COUNT; bucket++) {
 		int *id_bucket = id_buckets[bucket];
 		unsigned *count_bucket = count_buckets[bucket];
@@ -58,7 +58,7 @@ void day_1() {
 			unsigned count = count_bucket[x];
 			if (count == 0) break;
 			int id_of_cell = id_bucket[x];
-			printf("\t%d\t%u\n", id_of_cell, count);
+			printf("\t%d\t%u\t%u\n", id_of_cell, count, bucket);
 			top_id_counts[0] = count;
 			top_ids[0] = id_of_cell;
 			for (unsigned y = 0; y < 3; y++) {
