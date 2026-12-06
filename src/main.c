@@ -3,13 +3,21 @@
 #include <limits.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <inttypes.h>
 
+/// Opens a file or terminates the program if it can't be opened.
 FILE *open_file(const char *filename) {
 	FILE *file = fopen(filename, "r");
 	if (file == NULL) {
 		printf("Error: Cannot open file %s\n", filename);
 		exit(EXIT_FAILURE);
 	}
+}
+
+/// Reads a single char from a file or returns '\0' if EOF is encountered.
+char read_char(FILE *file) {
+	int result = fgetc(file);
+	return result == EOF? '\0': result;
 }
 
 // Must be a power of two!
@@ -120,9 +128,8 @@ void day_2() {
 	unsigned total_distance = 0;
 	unsigned counts[6] = {1, 0, 0, 0, 0, 0};
 	while (true) {
-		char letter;
-		int read_result = fscanf(file, "%c", &letter);
-		if (read_result == EOF) break;
+		char letter = read_char(file);
+		if (letter == '\0') break;
 		uint_fast8_t waypoint_id;
 		switch (letter) {
 			case 'r':
@@ -162,6 +169,46 @@ void day_2() {
 	printf("Rearranged distance: %u\n", rearranged_total_distance);
 }
 
+void day_3() {
+	// Open file
+	FILE *file = open_file("day_3_input.txt");
+	// Read map
+	uint_fast8_t width = 0;
+	bool map[0x10000];
+	for (uint_fast16_t x = 0;;) {
+		switch (read_char(file)) {
+			case '\0':
+				goto read_map_end;
+			case '\n':
+				if (width == 0) width = x;
+				break;
+			case '.':
+				map[x] = false;
+				x++;
+				break;
+			case '#':
+				map[x] = true;
+				x++;
+				break;
+		}
+	}
+	read_map_end:
+	fclose(file);
+	printf("Width: %" PRIuFAST8 "\n", width);
+	// Count squares
+	uint_fast32_t square_count = 0;
+	for (uint_fast8_t x = 0; x < width - 1; x++) {
+		for (uint_fast8_t y = 0; y < width - 1; y++) {
+			if (!map[y * width + x]) continue;
+			uint_fast8_t max_box_width = width - (x > y? x: y) - 1;
+			for (uint_fast8_t box_width = 1; box_width <= max_box_width; box_width++) {
+				if (map[y * width + x + box_width] && map[(y + box_width) * width + x] && map[(y + box_width) * width + x + box_width]) square_count++;
+			}
+		}
+	}
+	printf("Square count: %" PRIuFAST32 "\n", square_count);
+}
+
 int main() {
-	day_2();
+	day_3();
 }
