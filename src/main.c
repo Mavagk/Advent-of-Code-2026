@@ -199,14 +199,39 @@ void day_3() {
 	uint_fast32_t square_count = 0;
 	for (uint_fast8_t x = 0; x < width - 1; x++) {
 		for (uint_fast8_t y = 0; y < width - 1; y++) {
-			if (!map[y * width + x]) continue;
+			if (!map[(uint_fast32_t)y * width + x]) continue;
 			uint_fast8_t max_box_width = width - (x > y? x: y) - 1;
 			for (uint_fast8_t box_width = 1; box_width <= max_box_width; box_width++) {
-				if (map[y * width + x + box_width] && map[(y + box_width) * width + x] && map[(y + box_width) * width + x + box_width]) square_count++;
+				if (map[(uint_fast32_t)y * width + x + box_width] && map[(uint_fast32_t)(y + box_width) * width + x] && map[(uint_fast32_t)(y + box_width) * width + x + box_width]) square_count++;
 			}
 		}
 	}
 	printf("Square count: %" PRIuFAST32 "\n", square_count);
+	// Count rotated squares
+	uint_fast32_t rotated_square_count = 0;
+	for (uint_fast8_t x = 0; x < width - 1; x++) {
+		for (uint_fast8_t y = 0; y < width - 1; y++) {
+			if (!map[(uint_fast32_t)y * width + x]) continue;
+			for (uint_fast8_t top_right_x = x + 1; top_right_x < width; top_right_x++) {
+				for (uint_fast8_t top_right_y = y; top_right_y < width; top_right_y++) {
+					if (!map[(uint_fast32_t)top_right_y * width + top_right_x]) continue;
+					uint_fast8_t offset_x = top_right_x - x;
+					uint_fast8_t offset_y = top_right_y - y;
+					//
+					int_fast16_t bottom_left_x = (int_fast16_t)x - (int_fast16_t)offset_y;
+					uint_fast16_t bottom_left_y = (uint_fast16_t)y + offset_x;
+					if (bottom_left_x < 0 || bottom_left_x >= width || bottom_left_y >= width || !(map[(uint_fast32_t)bottom_left_y * width + (uint_fast32_t)bottom_left_x])) continue;
+					//
+					int_fast16_t bottom_right_x = (int_fast16_t)top_right_x - offset_y;
+					uint_fast16_t bottom_right_y = (uint_fast16_t)top_right_y + offset_x;
+					if (bottom_right_x < 0 || bottom_right_x >= width || bottom_right_y >= width || !(map[(uint_fast32_t)bottom_right_y * width + (uint_fast32_t)bottom_right_x])) continue;
+					//
+					rotated_square_count++;
+				}
+			}
+		}
+	}
+	printf("Rotated square count: %" PRIuFAST32 "\n", rotated_square_count);
 }
 
 int main() {
