@@ -20,6 +20,24 @@ char read_char(FILE *file) {
 	return result == EOF? '\0': result;
 }
 
+/// Converts one of the roygbv letters to an id 0-5.
+uint_fast8_t color_letter_to_id(char letter) {
+	switch (letter) {
+		case 'r':
+			return 0;
+		case 'o':
+			return 1;
+		case 'y':
+			return 2;
+		case 'g':
+			return 3;
+		case 'b':
+			return 4;
+		case 'v':
+			return 5;
+	}
+}
+
 // Must be a power of two!
 #define DAY_1_BUCKET_COUNT 256
 #define DAY_1_MAX_IDS_PER_BUCKET 8
@@ -130,27 +148,7 @@ void day_2() {
 	while (true) {
 		char letter = read_char(file);
 		if (letter == '\0') break;
-		uint_fast8_t waypoint_id;
-		switch (letter) {
-			case 'r':
-				waypoint_id = 0;
-				break;
-			case 'o':
-				waypoint_id = 1;
-				break;
-			case 'y':
-				waypoint_id = 2;
-				break;
-			case 'g':
-				waypoint_id = 3;
-				break;
-			case 'b':
-				waypoint_id = 4;
-				break;
-			case 'v':
-				waypoint_id = 5;
-				break;
-		}
+		uint_fast8_t waypoint_id = color_letter_to_id(letter);
 		counts[waypoint_id]++;
 		total_distance += day_2_distance_between_points(current_waypoint_id, waypoint_id);
 		current_waypoint_id = waypoint_id;
@@ -237,6 +235,61 @@ void day_3() {
 	printf("Rotated square count: %" PRIuFAST32 "\n", rotated_square_count);
 }
 
+void day_4() {
+	uint_fast32_t sum = 0;
+	// Open file
+	FILE *file = open_file("day_4_input.txt");
+	// For each line
+	while (true) {
+		// Read line
+		int_fast8_t ids[256];
+		uint_fast8_t line_length;
+		bool is_last_line = false;
+		for (line_length = 0;;) {
+			char chr = read_char(file);
+			switch(chr) {
+				case '\0':
+					is_last_line = true;
+					goto read_line_end;
+				case '\n':
+					goto read_line_end;
+				case '?':
+					ids[line_length] = -1;
+					line_length++;
+					break;
+				default:
+					ids[line_length] = color_letter_to_id(chr);
+					line_length++;
+					break;
+			}
+		}
+		read_line_end:
+		// For each instruction length
+		if (line_length != 0) for (uint_fast8_t instruction_length = 1;; instruction_length++) {
+			
+			bool did_succeed = true;
+			int_fast8_t instructions[256];
+			for (uint_fast8_t x = 0; x < instruction_length; x++) instructions[x] = -1;
+			for (uint_fast8_t x = 0; x < line_length; x++) {
+				uint_fast8_t instruction_index = x % instruction_length;
+				if (instructions[instruction_index] == -1) instructions[instruction_index] = ids[x];
+				else if (ids[x] != -1 && instructions[instruction_index] != ids[x]) {
+					did_succeed = false;
+					break;
+				}
+			}
+			if (did_succeed) {
+				sum += instruction_length;
+				break;
+			}
+		}
+		//
+		if (is_last_line) break;
+	}
+	fclose(file);
+	printf("Total instructions: %" PRIuFAST32 "\n", sum);
+}
+
 int main() {
-	day_3();
+	day_4();
 }
