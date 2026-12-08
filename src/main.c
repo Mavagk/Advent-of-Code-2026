@@ -240,9 +240,11 @@ void day_4() {
 	// Open file
 	FILE *file = open_file("day_4_input.txt");
 	// For each line
+	int_fast8_t all_ids[0x10000];
+	uint_fast16_t all_ids_length = 0;
 	while (true) {
 		// Read line
-		int_fast8_t ids[256];
+		int_fast8_t line_ids[256];
 		uint_fast8_t line_length;
 		bool is_last_line = false;
 		for (line_length = 0;;) {
@@ -254,12 +256,15 @@ void day_4() {
 				case '\n':
 					goto read_line_end;
 				case '?':
-					ids[line_length] = -1;
+					line_ids[line_length] = -1;
+					all_ids[all_ids_length] = -1;
 					line_length++;
+					all_ids_length++;
 					break;
 				default:
-					ids[line_length] = color_letter_to_id(chr);
+					all_ids[all_ids_length] = line_ids[line_length] = color_letter_to_id(chr);
 					line_length++;
+					all_ids_length++;
 					break;
 			}
 		}
@@ -272,8 +277,8 @@ void day_4() {
 			for (uint_fast8_t x = 0; x < instruction_length; x++) instructions[x] = -1;
 			for (uint_fast8_t x = 0; x < line_length; x++) {
 				uint_fast8_t instruction_index = x % instruction_length;
-				if (instructions[instruction_index] == -1) instructions[instruction_index] = ids[x];
-				else if (ids[x] != -1 && instructions[instruction_index] != ids[x]) {
+				if (instructions[instruction_index] == -1) instructions[instruction_index] = line_ids[x];
+				else if (line_ids[x] != -1 && instructions[instruction_index] != line_ids[x]) {
 					did_succeed = false;
 					break;
 				}
@@ -288,6 +293,26 @@ void day_4() {
 	}
 	fclose(file);
 	printf("Total instructions: %" PRIuFAST32 "\n", sum);
+	// Get total instructions for the combined barcode
+	uint_fast16_t all_ids_instruction_length;
+	for (uint_fast16_t instruction_length = 1;; instruction_length++) {
+		bool did_succeed = true;
+		int_fast8_t instructions[0x10000];
+		for (uint_fast16_t x = 0; x < instruction_length; x++) instructions[x] = -1;
+		for (uint_fast16_t x = 0; x < all_ids_length; x++) {
+			uint_fast16_t instruction_index = x % instruction_length;
+			if (instructions[instruction_index] == -1) instructions[instruction_index] = all_ids[x];
+			else if (all_ids[x] != -1 && instructions[instruction_index] != all_ids[x]) {
+				did_succeed = false;
+				break;
+			}
+		}
+		if (did_succeed) {
+			all_ids_instruction_length = instruction_length;
+			break;
+		}
+	}
+	printf("Total instructions for combined barcode: %" PRIuFAST32 "\n", all_ids_instruction_length);
 }
 
 int main() {
